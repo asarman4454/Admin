@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>VIP - Supreme Control Center</title>
+<!-- Premium Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+/* ================= CORE VARIABLES ================= */
+:root {
+  --bg-base: #030008;
+  --bg-surface: rgba(12, 5, 24, 0.65);
+  --bg-surface-hover: rgba(20, 8, 36, 0.8);
+  --bg-input: rgba(0, 0, 0, 0.4);
+  
+  --accent-primary: #d900ff;
+  --accent-secondary: #ff0055;
+  --accent-glow: rgba(217, 0, 255, 0.3);
+  
+  --border-light: rgba(255, 255, 255, 0.08);
+  --border-focus: rgba(217, 0, 255, 0.5);
+  
+  --text-main: #ffffff;
+  --text-muted: #948b9c;
+  
+  --status-success: #00ffcc;
+  --status-warning: #ffaa00;
+  --status-danger: #ff0055;
+  --status-info: #00e5ff;
+  
+  --font-head: 'Rajdhani', sans-serif;
+  --font-body: 'Space Grotesk', sans-serif;
+  
+  --nav-height: 70px;
+  --sidebar-width: 260px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  
+  --grad-primary: linear-gradient(135deg, var(--accent-secondary), var(--accent-primary));
+}
+
+/* ================= RESET & BASE ================= */
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--font-body); -webkit-tap-highlight-color: transparent; }
+body { background-color: var(--bg-base); color: var(--text-main); min-height: 100vh; overflow-x: hidden; }
+
+/* Custom Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-base); }
+::-webkit-scrollbar-thumb { background: var(--accent-primary); border-radius: 10px; }
+
+/* ================= BACKGROUND SYSTEM ================= */
+.bg-canvas { position: fixed; inset: 0; z-index: -10; background: var(--bg-base); overflow: hidden; pointer-events: none;}
+.bg-canvas::before {
+  content: ''; position: absolute; inset: -50%;
+  background-image: 
+    radial-gradient(circle at 30% 30%, rgba(217,0,255,0.06) 0%, transparent 40%),
+    radial-gradient(circle at 70% 70%, rgba(255,0,85,0.06) 0%, transparent 40%);
+  animation: bgPulse 15s ease-in-out infinite alternate;
+}
+.bg-grid {
+  position: absolute; inset: 0;
+  background-image: 
+    linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+  background-size: 30px 30px;
+  mask-image: linear-gradient(to bottom, black 20%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 20%, transparent 100%);
+}
+@keyframes bgPulse { 0% { transform: scale(1) rotate(0deg); } 100% { transform: scale(1.1) rotate(5deg); } }
+
+/* ================= TOP NAVBAR ================= */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; height: var(--nav-height);
+  background: rgba(5, 2, 10, 0.85); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border-light); z-index: 2000;
+  display: flex; align-items: center; justify-content: space-between; padding: 0 20px;
+  box-shadow: 0 4px 30px rgba(0,0,0,0.5);
+}
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-head); font-size: 24px; font-weight: 700; letter-spacing: 2px; color: #fff;}
+.brand-icon { width: 36px; height: 36px; border-radius: var(--radius-sm); background: var(--grad-primary); display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 0 15px var(--accent-glow); }
+.brand span { color: var(--accent-primary); }
+.menu-toggle {
+  background: var(--bg-surface); border: 1px solid var(--border-light); border-radius: var(--radius-sm);
+  width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 18px; cursor: pointer; transition: 0.3s; outline: none;
+}
+.menu-toggle:hover { background: var(--border-light); color: var(--accent-primary); }
+
+/* ================= SIDEBAR DRAWER ================= */
+.sidebar-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+  z-index: 1998; opacity: 0; visibility: hidden; transition: 0.3s;
+}
+.sidebar-overlay.active { opacity: 1; visibility: visible; }
+
+.sidebar {
+  position: fixed; top: var(--nav-height); left: 0; bottom: 0; width: var(--sidebar-width);
+  background: rgba(8, 3, 14, 0.95); backdrop-filter: blur(20px); border-right: 1px solid var(--border-light);
+  z-index: 1999; transform: translateX(-100%); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  display: flex; flex-direction: column; overflow-y: auto; padding: 24px 16px;
+}
+.sidebar.open { transform: translateX(0); }
+
+.nav-label { font-family: var(--font-head); font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px; margin: 0 0 10px 12px; font-weight: 600;}
+.nav-item {
+  display: flex; align-items: center; gap: 16px; padding: 14px 16px; margin-bottom: 8px;
+  border-radius: var(--radius-md); font-family: var(--font-head); font-size: 16px; font-weight: 600;
+  color: var(--text-muted); cursor: pointer; transition: all 0.3s ease; border: 1px solid transparent;
+}
+.nav-item i { font-size: 18px; width: 20px; text-align: center; transition: 0.3s; }
+.nav-item:hover { color: #fff; background: var(--bg-surface); transform: translateX(4px); }
+.nav-item.active {
+  background: rgba(217,0,255,0.08); color: #fff; border-color: rgba(217,0,255,0.2);
+  box-shadow: inset 0 0 20px rgba(217,0,255,0.05);
+}
+.nav-item.active i { color: var(--accent-primary); text-shadow: 0 0 10px var(--accent-primary); }
+
+/* ================= MAIN CONTENT LAYOUT ================= */
+.layout-wrapper { padding-top: var(--nav-height); min-height: 100vh; display: flex; flex-direction: column; }
+.main-container { width: 100%; max-width: 1400px; margin: 0 auto; padding: 20px; flex: 1; }
+
+.tab-pane { display: none; animation: fadeUp 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; opacity: 0; transform: translateY(15px); }
+.tab-pane.active { display: block; }
+@keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+/* ================= DASHBOARD STATS ================= */
+.stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 24px; }
+.stat-card {
+  background: var(--bg-surface); border: 1px solid var(--border-light); border-radius: var(--radius-lg);
+  padding: 16px; display: flex; flex-direction: column; gap: 12px; position: relative; overflow: hidden;
+  transition: 0.3s;
+}
+.stat-card::after {
+  content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px;
+  background: var(--stat-color, var(--text-muted)); opacity: 0.5; transition: 0.3s;
+}
+.stat-card:hover { transform: translateY(-4px); background: var(--bg-surface-hover); border-color: rgba(255,255,255,0.1); box-shadow: 0 10px 20px rgba(0,0,0,0.5); }
+.stat-card:hover::after { opacity: 1; box-shadow: 0 0 15px var(--stat-color); }
+.stat-header { display: flex; align-items: center; justify-content: space-between; }
+.stat-icon { width: 40px; height: 40px; border-radius: var(--radius-sm); background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--stat-color); border: 1px solid rgba(255,255,255,0.05); }
+.stat-title { font-family: var(--font-head); font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+.stat-value { font-size: 32px; font-weight: 700; font-family: var(--font-body); color: #fff; line-height: 1; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+
+/* ================= PANELS & CONTROLS ================= */
+.panel {
+  background: var(--bg-surface); border: 1px solid var(--border-light); border-radius: var(--radius-lg);
+  padding: 20px; margin-bottom: 24px; box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+.panel-header { display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px; }
+.panel-title { font-family: var(--font-head); font-size: 20px; font-weight: 700; color: #fff; letter-spacing: 1px; display: flex; align-items: center; gap: 10px; }
+.panel-title i { color: var(--accent-primary); }
+
+.control-bar { display: flex; flex-direction: column; gap: 12px; }
+.search-wrapper { position: relative; width: 100%; }
+.search-wrapper i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+.input-field {
+  width: 100%; background: var(--bg-input); border: 1px solid var(--border-light); border-radius: var(--radius-md);
+  padding: 14px 16px; color: #fff; font-size: 15px; outline: none; transition: 0.3s; box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+}
+.search-wrapper .input-field { padding-left: 44px; }
+.input-field:focus { border-color: var(--border-focus); background: rgba(0,0,0,0.6); box-shadow: 0 0 15px rgba(217,0,255,0.15), inset 0 2px 4px rgba(0,0,0,0.5); }
+select.input-field { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d900ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 16px center; background-size: 16px; }
+select.input-field option { background: var(--bg-base); color: #fff; }
+
+.btn-primary {
+  background: var(--grad-primary); border: none; border-radius: var(--radius-md);
+  color: #fff; font-family: var(--font-head); font-size: 15px; font-weight: 700; letter-spacing: 1px;
+  padding: 14px 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: all 0.3s ease; text-transform: uppercase; box-shadow: 0 8px 20px rgba(255,0,85,0.3); outline: none;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 25px rgba(217,0,255,0.4); filter: brightness(1.1); }
+.btn-primary:active { transform: translateY(0); }
+.btn-danger { background: #ff0055; box-shadow: 0 8px 20px rgba(255,0,85,0.3); }
+.btn-danger:hover { box-shadow: 0 12px 25px rgba(255,0,85,0.5); }
+
+/* ================= DATA CARDS GRID ================= */
+.data-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.data-card {
+  background: rgba(10, 2, 15, 0.7); border: 1px solid var(--border-light); border-radius: var(--radius-md);
+  padding: 16px; display: flex; flex-direction: column; transition: 0.3s; position: relative; overflow: hidden;
+}
+.data-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--status-glow); opacity: 0.7; }
+.data-card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,0.1); background: rgba(15, 5, 25, 0.8); box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+
+.dc-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; gap: 10px; }
+.dc-title { font-family: var(--font-head); font-size: 18px; font-weight: 700; color: #fff; word-break: break-all; display: flex; align-items: center; gap: 8px;}
+.dc-title i { color: var(--text-muted); font-size: 14px; }
+.dc-badge { 
+  padding: 4px 10px; border-radius: 6px; font-family: var(--font-head); font-size: 11px; 
+  font-weight: 700; letter-spacing: 1px; text-transform: uppercase; border: 1px solid transparent; background: rgba(0,0,0,0.4);
+}
+
+.dc-body { display: grid; gap: 8px; margin-bottom: 16px; flex: 1; }
+.dc-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: rgba(255,255,255,0.02); border-radius: 8px; font-size: 13px; }
+.dc-row span { color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+.dc-row span i { color: var(--accent-primary); width: 14px; text-align: center; }
+.dc-row strong { color: #fff; font-weight: 600; text-align: right; }
+
+.dc-actions { display: flex; gap: 8px; border-top: 1px dashed var(--border-light); padding-top: 16px; flex-wrap: wrap; }
+.action-btn {
+  flex: 1; height: 36px; background: rgba(0,0,0,0.5); border: 1px solid var(--border-light);
+  color: #fff; border-radius: 8px; font-size: 14px; cursor: pointer; transition: 0.3s;
+  display: flex; align-items: center; justify-content: center; outline: none;
+}
+.action-btn:hover { background: #fff; color: #000; }
+.action-btn.del:hover { background: var(--status-danger); border-color: var(--status-danger); color: #fff; }
+.action-btn.warn:hover { background: var(--status-warning); border-color: var(--status-warning); color: #000; }
+.action-btn.success:hover { background: var(--status-success); border-color: var(--status-success); color: #000; }
+
+/* ================= FORMS & GENERATOR ================= */
+.form-layout { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.input-group { display: flex; flex-direction: column; gap: 8px; }
+.input-label { font-family: var(--font-head); font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+.device-selector { display: flex; gap: 8px; flex-wrap: wrap; background: rgba(0,0,0,0.3); padding: 6px; border-radius: var(--radius-md); border: 1px solid var(--border-light); }
+.dev-btn {
+  flex: 1; min-width: 70px; padding: 12px 6px; text-align: center; font-family: var(--font-head); font-weight: 700;
+  font-size: 14px; color: var(--text-muted); background: transparent; border: none; border-radius: var(--radius-sm);
+  cursor: pointer; transition: 0.3s; outline: none;
+}
+.dev-btn.active { background: var(--grad-primary); color: #fff; box-shadow: 0 4px 15px rgba(217,0,255,0.4); }
+
+/* ================= TOGGLE SWITCH ================= */
+.cyber-switch-wrapper {
+  display: flex; align-items: center; gap: 16px;
+}
+.cyber-switch-label { font-family: var(--font-head); font-size: 16px; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 8px;}
+.cyber-switch {
+  position: relative; width: 44px; height: 24px; appearance: none;
+  background: rgba(0,0,0,0.6); outline: none; border-radius: 30px;
+  border: 1px solid var(--border-light); cursor: pointer; transition: 0.3s;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.5); flex-shrink: 0;
+}
+.cyber-switch::after {
+  content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
+  background: var(--text-muted); border-radius: 50%; transition: 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
+  box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+}
+.cyber-switch:checked { background: var(--grad-primary); border-color: transparent; }
+.cyber-switch:checked::after { left: 22px; background: #fff; }
+
+/* ================= LOGS ================= */
+.log-item {
+  display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; background: rgba(0,0,0,0.4);
+  border-radius: var(--radius-md); border-left: 3px solid var(--accent-primary); margin-bottom: 10px;
+  font-size: 13px; transition: 0.3s;
+}
+.log-item:hover { background: rgba(255,255,255,0.03); transform: translateX(4px); }
+.log-main { display: flex; align-items: flex-start; gap: 10px; color: #fff; line-height: 1.4; }
+.log-main i { color: var(--accent-primary); margin-top: 2px; }
+.log-main strong { color: var(--status-info); font-family: var(--font-head); letter-spacing: 0.5px; }
+.log-time { font-family: var(--font-head); font-size: 12px; color: var(--text-muted); align-self: flex-end; }
+
+/* ================= MODALS ================= */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px);
+  z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 20px;
+  opacity: 0; visibility: hidden; transition: 0.3s;
+}
+.modal-backdrop.active { opacity: 1; visibility: visible; }
+.modal-content {
+  background: var(--bg-base); border: 1px solid var(--border-light); border-radius: var(--radius-lg);
+  width: 100%; max-width: 440px; padding: 24px; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+  transform: scale(0.95) translateY(20px); transition: 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.modal-backdrop.active .modal-content { transform: scale(1) translateY(0); }
+.modal-content::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--grad-primary); border-top-left-radius: var(--radius-lg); border-top-right-radius: var(--radius-lg); }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.modal-title { font-family: var(--font-head); font-size: 22px; font-weight: 700; color: #fff; letter-spacing: 1px; display: flex; align-items: center; gap: 10px;}
+.modal-title i { color: var(--accent-primary); }
+.modal-close { background: rgba(255,255,255,0.05); border: 1px solid var(--border-light); width: 32px; height: 32px; border-radius: 8px; color: var(--text-muted); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.3s; }
+.modal-close:hover { background: var(--status-danger); color: #fff; border-color: var(--status-danger); }
+
+/* ================= TOASTS ================= */
+.toast-container { position: fixed; top: 20px; right: 20px; z-index: 4000; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+.toast {
+  background: rgba(10, 2, 15, 0.95); border: 1px solid var(--border-light); border-left: 4px solid var(--toast-color, var(--status-success));
+  padding: 14px 20px; border-radius: var(--radius-md); box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+  display: flex; align-items: center; gap: 12px; font-family: var(--font-head); font-size: 15px; font-weight: 700; color: #fff;
+  animation: slideIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; pointer-events: auto; backdrop-filter: blur(10px);
+}
+.toast i { font-size: 20px; color: var(--toast-color, var(--status-success)); }
+.toast.error { --toast-color: var(--status-danger); }
+.toast.warning { --toast-color: var(--status-warning); }
+.toast.info { --toast-color: var(--status-info); }
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes fadeOut { to { opacity: 0; transform: translateY(-10px); } }
+
+/* ================= LOADERS & EMPTY ================= */
+.empty-state { text-align: center; padding: 40px 20px; background: rgba(0,0,0,0.2); border: 1px dashed var(--border-light); border-radius: var(--radius-md); width: 100%; grid-column: 1 / -1; }
+.empty-state i { font-size: 40px; color: rgba(255,255,255,0.1); margin-bottom: 16px; }
+.empty-state h3 { font-family: var(--font-head); font-size: 18px; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; }
+
+.sys-loader { position: fixed; inset: 0; background: var(--bg-base); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: 0.5s; }
+.sys-loader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+.spinner { width: 60px; height: 60px; border: 3px solid rgba(217,0,255,0.1); border-top-color: var(--accent-primary); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loader-txt { font-family: var(--font-head); font-size: 20px; font-weight: 700; color: #fff; letter-spacing: 4px; animation: pulse 1.5s infinite alternate; }
+@keyframes pulse { from { opacity: 0.5; } to { opacity: 1; text-shadow: 0 0 10px var(--accent-primary); } }
+
+/* ================= DESKTOP & TABLET QUERIES ================= */
+@media(min-width: 768px) {
+  .panel-header { flex-direction: row; justify-content: space-between; align-items: center; }
+  .control-bar { flex-direction: row; width: 60%; justify-content: flex-end;}
+  .search-wrapper { max-width: 300px; }
+  .data-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  .stat-grid { grid-template-columns: repeat(3, 1fr); }
+  .form-layout { grid-template-columns: 1fr 1fr; }
+  .full-width { grid-column: 1 / -1; }
+  .log-item { flex-direction: row; align-items: center; justify-content: space-between; }
+  .log-time { align-self: center; }
+}
+
+@media(min-width: 1025px) {
+  .menu-toggle { display: none; }
+  .sidebar { transform: translateX(0); border-right: 1px solid var(--border-light); background: rgba(8, 3, 14, 0.7); }
+  .layout-wrapper { flex-direction: row; padding-top: var(--nav-height); }
+  .main-container { padding-left: calc(var(--sidebar-width) + 30px); padding-right: 30px; padding-top: 30px; max-width: 1600px;}
+  .stat-grid { grid-template-columns: repeat(6, 1fr); }
+  .toast-container { top: calc(var(--nav-height) + 20px); }
+}
+
+/* AUREX GOLD EDITION OVERRIDES */
+:root{--bg-base:#090806!important;--bg-surface:rgba(25,20,12,.94)!important;--bg-surface-hover:rgba(39,30,16,.98)!important;--bg-input:rgba(8,7,5,.85)!important;--accent-primary:#edc46e!important;--accent-secondary:#a87522!important;--accent-glow:rgba(237,196,110,.22)!important;--border-light:rgba(232,189,104,.22)!important;--border-focus:rgba(237,196,110,.55)!important;--text-main:#fff3d8!important;--text-muted:#b6a27d!important;--status-info:#e5bd70!important;--grad-primary:linear-gradient(135deg,#f6dc9b,#a87522)!important}
+html,body{max-width:100%;overflow-x:hidden!important;background:#090806!important;color:#fff3d8!important}
+button,input,select,textarea{accent-color:#edc46e}
+::-webkit-scrollbar-thumb{background:linear-gradient(#f4d58c,#a87522)!important;border-radius:20px}
+
+</style>
+
+<style id="aurex-fullscreen-fit">
+html,body{width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important}
+.container,.main-container{width:100%!important;max-width:none!important;min-width:0!important}
+img,table,canvas,video{max-width:100%}
+@media(max-width:767px){.container,.main-container{padding-left:12px!important;padding-right:12px!important}.stats-grid,.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.header,main{max-width:100%!important}}
+</style>
+</head>
+<body>
+
+<div class="sys-loader" id="sysLoader">
+  <div class="spinner"></div>
+  <div class="loader-txt">SYSTEM BOOT</div>
+</div>
+
+<div class="bg-canvas"><div class="bg-grid"></div></div>
+
+<!-- Top Navbar -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon"><i class="fas fa-bolt"></i></div>
+    VIP<span>ADMIN</span>
+  </div>
+  <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+</header>
+
+<!-- Sidebar -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="nav-label">Main Menu</div>
+  <div class="nav-item active" onclick="switchTab('dashboard', this)"><i class="fas fa-chart-line"></i> Dashboard</div>
+  <div class="nav-item" onclick="switchTab('users', this)"><i class="fas fa-key"></i> Key Manager</div>
+  <div class="nav-item" onclick="switchTab('staff', this)"><i class="fas fa-user-shield"></i> Staff Manager</div>
+  <div class="nav-item" onclick="switchTab('invites', this)"><i class="fas fa-ticket-alt"></i> Invitations</div>
+  
+  <div class="nav-label" style="margin-top: 20px;">System</div>
+  <div class="nav-item" onclick="switchTab('generator', this)"><i class="fas fa-microchip"></i> Generator</div>
+  <div class="nav-item" onclick="switchTab('logs', this)"><i class="fas fa-terminal"></i> System Logs</div>
+  <div class="nav-item" onclick="switchTab('settings', this)"><i class="fas fa-cog"></i> Settings</div>
+</aside>
+
+<!-- Main Content -->
+<main class="layout-wrapper">
+  <div class="main-container">
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" class="tab-pane active">
+      <div class="stat-grid">
+        <div class="stat-card" style="--stat-color: var(--status-info);">
+          <div class="stat-header">
+            <div class="stat-title">Total Keys</div>
+            <div class="stat-icon"><i class="fas fa-key"></i></div>
+          </div>
+          <div class="stat-value" id="st-total">0</div>
+        </div>
+        <div class="stat-card" style="--stat-color: var(--status-success);">
+          <div class="stat-header">
+            <div class="stat-title">Active Keys</div>
+            <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+          </div>
+          <div class="stat-value" id="st-active">0</div>
+        </div>
+        <div class="stat-card" style="--stat-color: var(--status-warning);">
+          <div class="stat-header">
+            <div class="stat-title">Expired</div>
+            <div class="stat-icon"><i class="fas fa-hourglass-end"></i></div>
+          </div>
+          <div class="stat-value" id="st-expired">0</div>
+        </div>
+        <div class="stat-card" style="--stat-color: var(--status-danger);">
+          <div class="stat-header">
+            <div class="stat-title">Banned</div>
+            <div class="stat-icon"><i class="fas fa-ban"></i></div>
+          </div>
+          <div class="stat-value" id="st-banned">0</div>
+        </div>
+        <div class="stat-card" style="--stat-color: #b700ff;">
+          <div class="stat-header">
+            <div class="stat-title">Staff Count</div>
+            <div class="stat-icon"><i class="fas fa-user-tie"></i></div>
+          </div>
+          <div class="stat-value" id="st-staff">0</div>
+        </div>
+        <div class="stat-card" style="--stat-color: var(--accent-primary);">
+          <div class="stat-header">
+            <div class="stat-title">Invites</div>
+            <div class="stat-icon"><i class="fas fa-ticket-alt"></i></div>
+          </div>
+          <div class="stat-value" id="st-invites">0</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header" style="margin-bottom: 10px;">
+          <div class="panel-title"><i class="fas fa-satellite-dish"></i> Live Network Feed</div>
+        </div>
+        <div id="dash-feed">
+          <div class="empty-state">
+            <i class="fas fa-circle-notch fa-spin"></i>
+            <h3>AWAITING DATA</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- USERS (KEYS) -->
+    <div id="users" class="tab-pane">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fas fa-users"></i> Key Directory</div>
+          <div class="control-bar">
+            <div class="search-wrapper">
+              <i class="fas fa-search"></i>
+              <input type="text" class="input-field" id="search-users" placeholder="Search key or creator..." oninput="renderUsers()">
+            </div>
+            <select id="filter-users" class="input-field" onchange="renderUsers()" style="max-width: 160px;">
+              <option value="all">All Status</option>
+              <option value="active">Active Only</option>
+              <option value="expired">Expired Only</option>
+              <option value="banned">Banned Only</option>
+            </select>
+          </div>
+        </div>
+        <div class="data-grid" id="users-grid"></div>
+      </div>
+    </div>
+
+    <!-- STAFF -->
+    <div id="staff" class="tab-pane">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fas fa-user-shield"></i> Staff Operations</div>
+          <div class="control-bar">
+            <div class="search-wrapper">
+              <i class="fas fa-search"></i>
+              <input type="text" class="input-field" id="search-staff" placeholder="Search staff..." oninput="renderStaff()">
+            </div>
+            <button class="btn-primary" onclick="openStaffModal()"><i class="fas fa-plus"></i> NEW STAFF</button>
+          </div>
+        </div>
+        <div class="data-grid" id="staff-grid"></div>
+      </div>
+    </div>
+
+    <!-- INVITES -->
+    <div id="invites" class="tab-pane">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fas fa-ticket-alt"></i> Invitation Codes</div>
+          <div class="control-bar">
+            <div class="search-wrapper">
+              <i class="fas fa-search"></i>
+              <input type="text" class="input-field" id="search-invites" placeholder="Search code..." oninput="renderInvites()">
+            </div>
+            <button class="btn-primary" onclick="openInviteModal()"><i class="fas fa-bolt"></i> NEW INVITE</button>
+          </div>
+        </div>
+        <div class="data-grid" id="invites-grid"></div>
+      </div>
+    </div>
+
+    <!-- GENERATOR -->
+    <div id="generator" class="tab-pane">
+      <div class="panel" style="max-width: 800px; margin: 0 auto;">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fas fa-microchip"></i> Supreme Generator</div>
+        </div>
+        <div class="form-layout">
+          <div class="input-group">
+            <label class="input-label">Key Prefix</label>
+            <input type="text" id="gen-prefix" class="input-field" value="VIP" placeholder="e.g. VIP, VIP">
+          </div>
+          <div class="input-group">
+            <label class="input-label">Quantity (Bulk)</label>
+            <input type="number" id="gen-qty" class="input-field" value="1" min="1" max="500">
+          </div>
+          <div class="input-group full-width">
+            <label class="input-label">Validity (Days)</label>
+            <input type="number" id="gen-days" class="input-field" value="30" min="1">
+          </div>
+          <div class="input-group full-width">
+            <label class="input-label">Device Limit Configuration</label>
+            <div class="device-selector">
+              <button class="dev-btn active" id="gdev1" onclick="selDevGen('1', this)">1 DEVICE</button>
+              <button class="dev-btn" id="gdev2" onclick="selDevGen('2', this)">2 DEVICES</button>
+              <button class="dev-btn" id="gdev3" onclick="selDevGen('3', this)">3 DEVICES</button>
+              <button class="dev-btn" id="gdevU" onclick="selDevGen('∞', this)">UNLIMITED</button>
+            </div>
+            <input type="hidden" id="gen-access" value="1">
+          </div>
+        </div>
+        <button class="btn-primary" style="width: 100%; margin-top: 24px; padding: 18px; font-size: 16px;" onclick="generateKeys()">
+          <i class="fas fa-bolt"></i> INITIATE GENERATION
+        </button>
+      </div>
+    </div>
+
+    <!-- LOGS -->
+    <div id="logs" class="tab-pane">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fas fa-terminal"></i> Database Logs</div>
+          <button class="btn-primary btn-danger" onclick="clearLogs()"><i class="fas fa-trash"></i> PURGE LOGS</button>
+        </div>
+        <div id="full-logs-list"></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="settings" class="tab-pane">
+      <!-- SECTION 1: Maintenance Mode -->
+      <div class="panel" style="max-width: 800px; margin: 0 auto 24px auto;">
+        <div class="panel-header" style="margin-bottom: 12px;">
+          <div class="panel-title" style="font-size: 18px;">Maintenance Mode</div>
+        </div>
+        <div class="cyber-switch-wrapper">
+          <input type="checkbox" id="set-maint" class="cyber-switch" onchange="saveMaintenance()">
+          <label class="cyber-switch-label" style="font-weight: 500;">Enable Maintenance Mode</label>
+        </div>
+      </div>
+
+      <!-- SECTION 2: App Settings -->
+      <div class="panel" style="max-width: 800px; margin: 0 auto;">
+        <div class="panel-header" style="margin-bottom: 20px;">
+          <div class="panel-title" style="font-size: 18px;">App Settings</div>
+        </div>
+        <div class="form-layout" style="grid-template-columns: 1fr;">
+          <div class="input-group">
+            <label class="input-label" style="text-transform: none; letter-spacing: normal;">Version</label>
+            <input type="text" id="set-version" class="input-field" placeholder="Enter Version">
+          </div>
+          
+          <div class="input-group">
+            <label class="input-label" style="text-transform: none; letter-spacing: normal;">Message</label>
+            <input type="text" id="set-message" class="input-field" placeholder="Enter Message">
+          </div>
+          
+          <div class="input-group">
+            <label class="input-label" style="text-transform: none; letter-spacing: normal;">Link</label>
+            <input type="text" id="set-link" class="input-field" placeholder="Enter Link">
+          </div>
+          
+          <button class="btn-primary" style="margin-top: 16px; width: max-content; padding: 12px 24px;" onclick="saveSettings()">
+            <i class="fas fa-save"></i> Save Settings
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ================= MODALS ================= -->
+
+<!-- Edit User Modal -->
+<div class="modal-backdrop" id="editUserModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title"><i class="fas fa-sliders-h"></i> Modify Key</div>
+      <button class="modal-close" onclick="closeM('editUserModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <input type="hidden" id="eu-key">
+    <div class="form-layout" style="grid-template-columns: 1fr;">
+      <div class="input-group">
+        <label class="input-label">Expiry Date (DD-MM-YYYY HH:mm)</label>
+        <input type="text" id="eu-val" class="input-field">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Device Limit</label>
+        <select id="eu-acc" class="input-field">
+          <option value="1">1 Device</option>
+          <option value="2">2 Devices</option>
+          <option value="3">3 Devices</option>
+          <option value="∞">Unlimited</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label class="input-label">Key Status</label>
+        <select id="eu-stat" class="input-field">
+          <option value="active">Active</option>
+          <option value="banned">Banned</option>
+        </select>
+      </div>
+      <button class="btn-primary" style="margin-top: 10px;" onclick="saveUserEdit()"><i class="fas fa-save"></i> COMMIT CHANGES</button>
+    </div>
+  </div>
+</div>
+
+<!-- Staff Modal -->
+<div class="modal-backdrop" id="staffModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title" id="sm-title"><i class="fas fa-user-shield"></i> Staff Config</div>
+      <button class="modal-close" onclick="closeM('staffModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="form-layout" style="grid-template-columns: 1fr;">
+      <div class="input-group">
+        <label class="input-label">Username</label>
+        <input type="text" id="st-u" class="input-field" placeholder="Admin username">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Password</label>
+        <input type="text" id="st-p" class="input-field" placeholder="Secure password">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Allocated Credits</label>
+        <input type="number" id="st-c" class="input-field" value="0">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Account Expiry (DD-MM-YYYY)</label>
+        <input type="text" id="st-e" class="input-field" placeholder="Blank for lifetime">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Status</label>
+        <select id="st-stat" class="input-field">
+          <option value="active">Active</option>
+          <option value="suspended">Suspended</option>
+        </select>
+      </div>
+      <button class="btn-primary" style="margin-top: 10px;" onclick="saveStaff()"><i class="fas fa-check-circle"></i> SAVE STAFF</button>
+    </div>
+  </div>
+</div>
+
+<!-- Invite Modal -->
+<div class="modal-backdrop" id="inviteModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title"><i class="fas fa-ticket-alt"></i> New Invitation</div>
+      <button class="modal-close" onclick="closeM('inviteModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="form-layout" style="grid-template-columns: 1fr;">
+      <div class="input-group">
+        <label class="input-label">Custom Code (Optional)</label>
+        <input type="text" id="inv-c" class="input-field" placeholder="Auto-generated if empty">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Credit Allowance</label>
+        <input type="number" id="inv-cr" class="input-field" value="50">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Validity (DD-MM-YYYY)</label>
+        <input type="text" id="inv-v" class="input-field" value="31-12-2026">
+      </div>
+      <button class="btn-primary" style="margin-top: 10px;" onclick="createInvite()"><i class="fas fa-bolt"></i> GENERATE CODE</button>
+    </div>
+  </div>
+</div>
+
+<!-- Generation Result Modal -->
+<div class="modal-backdrop" id="genResultModal">
+  <div class="modal-content" style="text-align: center;">
+    <button class="modal-close" style="position: absolute; right: 24px; top: 24px;" onclick="closeM('genResultModal')"><i class="fas fa-times"></i></button>
+    <i class="fas fa-check-circle" style="font-size: 50px; color: var(--status-success); margin-bottom: 16px; filter: drop-shadow(0 0 10px var(--status-success));"></i>
+    <div class="modal-title" style="justify-content: center; margin-bottom: 8px;">SUCCESS</div>
+    <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 20px;" id="gen-stats-txt"></p>
+    <textarea id="gen-output" class="input-field" style="height: 180px; font-family: monospace; font-size: 13px; resize: none; margin-bottom: 20px;" readonly></textarea>
+    <button class="btn-primary" style="width: 100%;" onclick="copyGenKeys()"><i class="fas fa-copy"></i> COPY TO CLIPBOARD</button>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ================= JAVASCRIPT & FIREBASE ================= -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-app.js";
+import { getDatabase, ref, onValue, set, update, remove, push } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-database.js";
+
+// FIREBASE CONFIGURATION
+import { firebaseConfig } from "../../admin_assets/firebase-config/firebase-config.js";
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// GLOBALS
+let dbUsers = {};
+let dbStaff = {};
+let dbInvites = {};
+let dbLogs = {};
+let dbSettings = {};
+
+// UI FUNCTIONS
+window.toggleSidebar = () => {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('active');
+};
+window.switchTab = (id, el) => {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(id).classList.add('active');
+  if(window.innerWidth < 1025) {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').classList.remove('active');
+  }
+};
+window.closeM = (id) => document.getElementById(id).classList.remove('active');
+window.openM = (id) => document.getElementById(id).classList.add('active');
+
+window.showToast = (msg, type='info') => {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  const icons = { success: 'check-circle', error: 'exclamation-triangle', warning: 'exclamation-circle', info: 'info-circle' };
+  t.innerHTML = `<i class="fas fa-${icons[type]}"></i> <span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(() => { t.style.animation = 'fadeOut 0.4s forwards'; setTimeout(()=>t.remove(), 400); }, 3500);
+};
+
+window.copyTxt = (txt) => {
+  const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta);
+  ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+  showToast('Copied to clipboard!', 'success');
+};
+
+// UTILS
+const pad = n => n.toString().padStart(2, '0');
+const parseDt = (str) => {
+  if(!str) return new Date(0);
+  try {
+    const [d, t] = str.split(' '); const dp = d.split('-');
+    if(t) { const tp = t.split(':'); return new Date(dp[2], dp[1]-1, dp[0], tp[0], tp[1]); }
+    return new Date(dp[2], dp[1]-1, dp[0]);
+  } catch(e) { return new Date(0); }
+};
+const getStat = (u) => {
+  if(u.status === 'banned') return 'banned';
+  return parseDt(u.validity) > new Date() ? 'active' : 'expired';
+};
+const randomStr = (len) => {
+  const c = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"; let r = "";
+  for(let i=0;i<len;i++) r += c.charAt(Math.floor(Math.random()*c.length));
+  return r;
+};
+const getNowStr = () => {
+  const n = new Date(); return `${pad(n.getDate())}-${pad(n.getMonth()+1)}-${n.getFullYear()} ${pad(n.getHours())}:${pad(n.getMinutes())}`;
+};
+
+// LOG SYSTEM
+async function sysLog(action, detail) {
+  const logRef = ref(db, 'logs');
+  await push(logRef, { action, detail, time: getNowStr(), timestamp: Date.now() });
+}
+
+// REALTIME LISTENERS
+onValue(ref(db, 'userinfo'), snap => { dbUsers = snap.val() || {}; updateDash(); renderUsers(); });
+onValue(ref(db, 'staffdata'), snap => { dbStaff = snap.val() || {}; updateDash(); renderStaff(); });
+onValue(ref(db, 'invitations'), snap => { dbInvites = snap.val() || {}; updateDash(); renderInvites(); });
+onValue(ref(db, 'logs'), snap => { 
+  dbLogs = snap.val() || {}; 
+  renderLogs(); 
+  document.getElementById('sysLoader').classList.add('hide'); 
+});
+onValue(ref(db, 'settings/appupdate'), snap => {
+  dbSettings = snap.val() || {};
+  updateSettingsUI();
+});
+
+// DASHBOARD RENDER
+function updateDash() {
+  const uArr = Object.values(dbUsers);
+  let act=0, exp=0, ban=0;
+  uArr.forEach(u => { const s = getStat(u); if(s==='active') act++; else if(s==='expired') exp++; else ban++; });
+  
+  document.getElementById('st-total').innerText = uArr.length;
+  document.getElementById('st-active').innerText = act;
+  document.getElementById('st-expired').innerText = exp;
+  document.getElementById('st-banned').innerText = ban;
+  document.getElementById('st-staff').innerText = Object.keys(dbStaff).length;
+  
+  const iArr = Object.values(dbInvites);
+  const iAct = iArr.filter(i => !i.used).length;
+  document.getElementById('st-invites').innerText = iAct;
+}
+
+// USERS TAB
+window.renderUsers = () => {
+  const term = document.getElementById('search-users').value.toLowerCase();
+  const filter = document.getElementById('filter-users').value;
+  const el = document.getElementById('users-grid');
+  
+  let arr = Object.entries(dbUsers).map(([k,v]) => ({key:k, ...v, calcStat: getStat(v)}));
+  
+  arr = arr.filter(u => {
+    const matchTerm = u.key.toLowerCase().includes(term) || (u.createdBy && u.createdBy.toLowerCase().includes(term));
+    const matchFilt = filter === 'all' ? true : u.calcStat === filter;
+    return matchTerm && matchFilt;
+  });
+  
+  arr.sort((a,b) => parseDt(b.rgtime) - parseDt(a.rgtime));
+  
+  if(!arr.length) { el.innerHTML = `<div class="empty-state"><i class="fas fa-ghost"></i><h3>NO KEYS FOUND</h3><p>Adjust your search parameters.</p></div>`; return; }
+  
+  let h = '';
+  arr.forEach(u => {
+    const dev = u.device === 'null' ? 'Unbound' : u.device;
+    const col = u.calcStat==='active'?'var(--status-success)':(u.calcStat==='banned'?'var(--status-danger)':'var(--status-warning)');
+    h += `
+      <div class="data-card" style="--status-glow: ${col};">
+        <div class="dc-header">
+          <div class="dc-title"><i class="fas fa-key"></i> ${u.key}</div>
+          <span class="dc-badge" style="color: ${col}; border-color: ${col};">${u.calcStat}</span>
+        </div>
+        <div class="dc-body">
+          <div class="dc-row"><span><i class="fas fa-clock"></i> Exp</span> <strong>${u.validity}</strong></div>
+          <div class="dc-row"><span><i class="fas fa-desktop"></i> Limit</span> <strong>${u.access==='∞'?'Unlimited':u.access}</strong></div>
+          <div class="dc-row"><span><i class="fas fa-microchip"></i> Dev</span> <strong>${dev}</strong></div>
+          <div class="dc-row"><span><i class="fas fa-user-shield"></i> By</span> <strong>${u.createdBy}</strong></div>
+        </div>
+        <div class="dc-actions">
+          <button class="action-btn" onclick="copyTxt('${u.key}')" title="Copy"><i class="fas fa-copy"></i></button>
+          <button class="action-btn" onclick="openEUser('${u.key}')" title="Edit"><i class="fas fa-edit"></i></button>
+          <button class="action-btn warn" onclick="resDev('${u.key}')" title="Reset Device"><i class="fas fa-sync"></i></button>
+          <button class="action-btn ${u.status==='banned'?'success':'del'}" onclick="togBan('${u.key}','${u.status}')" title="Toggle Ban">
+            <i class="fas fa-${u.status==='banned'?'check':'ban'}"></i>
+          </button>
+          <button class="action-btn del" onclick="delUser('${u.key}')" title="Delete"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>
+    `;
+  });
+  el.innerHTML = h;
+};
+
+window.openEUser = (k) => {
+  const u = dbUsers[k];
+  document.getElementById('eu-key').value = k;
+  document.getElementById('eu-val').value = u.validity;
+  document.getElementById('eu-acc').value = u.access;
+  document.getElementById('eu-stat').value = u.status;
+  openM('editUserModal');
+};
+window.saveUserEdit = async () => {
+  const k = document.getElementById('eu-key').value;
+  const val = document.getElementById('eu-val').value;
+  const acc = document.getElementById('eu-acc').value;
+  const st = document.getElementById('eu-stat').value;
+  await update(ref(db, `userinfo/${k}`), { validity: val, access: acc, status: st });
+  sysLog('KEY_EDIT', `Admin modified key ${k}`);
+  closeM('editUserModal'); showToast('Key updated!', 'success');
+};
+window.resDev = async (k) => {
+  if(confirm(`Reset device binding for ${k}?`)){
+    await update(ref(db, `userinfo/${k}`), { device: 'null' });
+    sysLog('DEVICE_RESET', `Admin reset device for ${k}`);
+    showToast('Device reset!', 'success');
+  }
+};
+window.togBan = async (k, cSt) => {
+  const nSt = cSt === 'banned' ? 'active' : 'banned';
+  await update(ref(db, `userinfo/${k}`), { status: nSt });
+  sysLog('STATUS_CHANGE', `Admin ${nSt} key ${k}`);
+  showToast(`Key ${nSt}!`, nSt==='banned'?'warning':'success');
+};
+window.delUser = async (k) => {
+  if(confirm(`Permanently delete ${k}?`)){
+    await remove(ref(db, `userinfo/${k}`));
+    sysLog('KEY_DELETE', `Admin deleted key ${k}`);
+    showToast('Key deleted.', 'error');
+  }
+};
+
+// STAFF TAB
+window.renderStaff = () => {
+  const term = document.getElementById('search-staff').value.toLowerCase();
+  const el = document.getElementById('staff-grid');
+  let arr = Object.entries(dbStaff).filter(([k]) => k.toLowerCase().includes(term));
+  
+  if(!arr.length) { el.innerHTML = `<div class="empty-state"><i class="fas fa-user-slash"></i><h3>NO STAFF FOUND</h3></div>`; return; }
+  
+  let h = '';
+  arr.forEach(([u, s]) => {
+    const kc = Object.values(dbUsers).filter(x => x.createdBy === u).length;
+    const st = s.status || 'active';
+    const col = st==='active'?'var(--status-info)':'var(--status-warning)';
+    h += `
+      <div class="data-card" style="--status-glow: ${col};">
+        <div class="dc-header">
+          <div class="dc-title"><i class="fas fa-user-tie"></i> @${u}</div>
+          <span class="dc-badge" style="color: ${col}; border-color: ${col};">${st}</span>
+        </div>
+        <div class="dc-body">
+          <div class="dc-row"><span><i class="fas fa-lock"></i> Pass</span> <strong>${s.password}</strong></div>
+          <div class="dc-row"><span><i class="fas fa-coins"></i> Credits</span> <strong>${s.credits}</strong></div>
+          <div class="dc-row"><span><i class="fas fa-calendar"></i> Exp</span> <strong>${s.credit_expiry || 'Lifetime'}</strong></div>
+          <div class="dc-row"><span><i class="fas fa-cogs"></i> Keys Made</span> <strong>${kc}</strong></div>
+        </div>
+        <div class="dc-actions">
+          <button class="action-btn" onclick="openStaffModal('${u}')"><i class="fas fa-edit"></i> Edit</button>
+          <button class="action-btn del" onclick="delStaff('${u}')"><i class="fas fa-trash"></i> Delete</button>
+        </div>
+      </div>
+    `;
+  });
+  el.innerHTML = h;
+};
+
+window.openStaffModal = (u = null) => {
+  if(u) {
+    const s = dbStaff[u];
+    document.getElementById('sm-title').innerHTML = '<i class="fas fa-user-edit"></i> Edit Staff';
+    document.getElementById('st-u').value = u; document.getElementById('st-u').readOnly = true;
+    document.getElementById('st-p').value = s.password;
+    document.getElementById('st-c').value = s.credits;
+    document.getElementById('st-e').value = s.credit_expiry || '';
+    document.getElementById('st-stat').value = s.status || 'active';
+  } else {
+    document.getElementById('sm-title').innerHTML = '<i class="fas fa-user-plus"></i> New Staff';
+    document.getElementById('st-u').value = ''; document.getElementById('st-u').readOnly = false;
+    document.getElementById('st-p').value = ''; document.getElementById('st-c').value = 0;
+    document.getElementById('st-e').value = ''; document.getElementById('st-stat').value = 'active';
+  }
+  openM('staffModal');
+};
+window.saveStaff = async () => {
+  const u = document.getElementById('st-u').value.trim();
+  const p = document.getElementById('st-p').value.trim();
+  const c = parseFloat(document.getElementById('st-c').value) || 0;
+  const e = document.getElementById('st-e').value.trim();
+  const st = document.getElementById('st-stat').value;
+  if(!u||!p) return showToast('User and pass required!', 'warning');
+  
+  const isNew = !dbStaff[u];
+  await update(ref(db, `staffdata/${u}`), { password: p, credits: c, credit_expiry: e, status: st });
+  sysLog(isNew?'STAFF_ADD':'STAFF_EDIT', `Admin config staff @${u}`);
+  closeM('staffModal'); showToast(`Staff ${isNew?'added':'updated'}!`, 'success');
+};
+window.delStaff = async (u) => {
+  if(confirm(`Delete staff @${u}? Keys will remain.`)){
+    await remove(ref(db, `staffdata/${u}`));
+    sysLog('STAFF_DELETE', `Admin deleted staff @${u}`);
+    showToast('Staff deleted.', 'error');
+  }
+};
+
+// INVITES TAB
+window.renderInvites = () => {
+  const term = document.getElementById('search-invites').value.toLowerCase();
+  const el = document.getElementById('invites-grid');
+  let arr = Object.entries(dbInvites).filter(([k]) => k.toLowerCase().includes(term));
+  
+  if(!arr.length) { el.innerHTML = `<div class="empty-state"><i class="fas fa-ticket-alt"></i><h3>NO INVITES</h3></div>`; return; }
+  
+  let h = '';
+  arr.forEach(([c, i]) => {
+    const txt = i.used ? 'REDEEMED' : 'VALID';
+    const col = i.used ? 'var(--status-warning)' : 'var(--accent-primary)';
+    h += `
+      <div class="data-card" style="--status-glow: ${col};">
+        <div class="dc-header">
+          <div class="dc-title" style="font-family: monospace; font-size: 20px; letter-spacing: 1px;"><i class="fas fa-hashtag"></i> ${c}</div>
+          <span class="dc-badge" style="color: ${col}; border-color: ${col};">${txt}</span>
+        </div>
+        <div class="dc-body">
+          <div class="dc-row"><span><i class="fas fa-coins"></i> Credits</span> <strong>${i.credits}</strong></div>
+          <div class="dc-row"><span><i class="fas fa-calendar-alt"></i> Exp</span> <strong>${i.expiry}</strong></div>
+          ${i.used ? `<div class="dc-row"><span><i class="fas fa-user-check"></i> By</span> <strong>@${i.usedBy}</strong></div>` : ''}
+        </div>
+        <div class="dc-actions">
+          <button class="action-btn" onclick="copyTxt('${c}')"><i class="fas fa-copy"></i> Copy</button>
+          <button class="action-btn del" onclick="delInv('${c}')"><i class="fas fa-trash"></i> Delete</button>
+        </div>
+      </div>
+    `;
+  });
+  el.innerHTML = h;
+};
+
+window.openInviteModal = () => {
+  document.getElementById('inv-c').value = '';
+  document.getElementById('inv-cr').value = 50;
+  openM('inviteModal');
+};
+window.createInvite = async () => {
+  let c = document.getElementById('inv-c').value.trim().toUpperCase();
+  if(!c) c = "VIP-" + randomStr(8);
+  const cr = parseFloat(document.getElementById('inv-cr').value) || 0;
+  const e = document.getElementById('inv-v').value.trim();
+  
+  await set(ref(db, `invitations/${c}`), { credits: cr, expiry: e, used: false });
+  sysLog('INVITE_CREATE', `Admin generated invite ${c}`);
+  closeM('inviteModal'); showToast('Invite generated!', 'success');
+};
+window.delInv = async (c) => {
+  if(confirm(`Delete invite ${c}?`)){
+    await remove(ref(db, `invitations/${c}`));
+    sysLog('INVITE_DELETE', `Admin deleted invite ${c}`);
+    showToast('Invite deleted.', 'error');
+  }
+};
+
+// GENERATOR
+window.selDevGen = (v, el) => {
+  document.querySelectorAll('.dev-btn').forEach(o => o.classList.remove('active'));
+  el.classList.add('active'); document.getElementById('gen-access').value = v;
+};
+window.generateKeys = async () => {
+  const pfx = document.getElementById('gen-prefix').value.trim() || 'VIP';
+  const qty = parseInt(document.getElementById('gen-qty').value) || 1;
+  const days = parseInt(document.getElementById('gen-days').value) || 30;
+  const acc = document.getElementById('gen-access').value;
+  
+  const now = new Date();
+  const rgtime = `${pad(now.getDate())}-${pad(now.getMonth()+1)}-${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  
+  const exp = new Date(); exp.setDate(exp.getDate() + days);
+  const valTime = `${pad(exp.getDate())}-${pad(exp.getMonth()+1)}-${exp.getFullYear()} ${pad(exp.getHours())}:${pad(exp.getMinutes())}`;
+  
+  let out = []; let updates = {};
+  for(let i=0; i<qty; i++){
+    const k = `${pfx}-${randomStr(4)}-${randomStr(4)}`;
+    out.push(k);
+    updates[`userinfo/${k}`] = { password: k, status: "active", validity: valTime, access: acc, device: "null", rgtime: rgtime, createdBy: "ADMIN_SUPREME" };
+  }
+  
+  try {
+    await update(ref(db), updates);
+    sysLog('BULK_GENERATE', `Admin generated ${qty} keys. Prefix: ${pfx}`);
+    document.getElementById('gen-stats-txt').innerText = `${qty} Keys | ${days} Days | ${acc==='∞'?'Unlmtd':acc} Device(s)`;
+    document.getElementById('gen-output').value = out.join('\n');
+    openM('genResultModal'); showToast(`Generated ${qty} keys!`, 'success');
+  } catch(e) { showToast('Generation failed!', 'error'); }
+};
+window.copyGenKeys = () => { document.getElementById('gen-output').select(); document.execCommand('copy'); showToast('Keys copied!', 'success'); };
+
+// LOGS
+function renderLogs() {
+  const arr = Object.values(dbLogs).sort((a,b) => b.timestamp - a.timestamp);
+  
+  // Dashboard feed (top 5)
+  const dEl = document.getElementById('dash-feed');
+  if(!arr.length) dEl.innerHTML = `<div class="empty-state">No network activity detected.</div>`;
+  else {
+    dEl.innerHTML = arr.slice(0,5).map(l => `
+      <div class="log-item" style="border-left-color: var(--status-info);">
+        <div class="log-main"><i class="fas fa-bolt" style="color: var(--status-info);"></i> <div><strong>${l.action}</strong> - ${l.detail}</div></div>
+        <div class="log-time">${l.time}</div>
+      </div>
+    `).join('');
+  }
+  
+  // Full logs tab
+  const fEl = document.getElementById('full-logs-list');
+  if(!arr.length) fEl.innerHTML = `<div class="empty-state"><i class="fas fa-box-open"></i><h3>LOGS EMPTY</h3></div>`;
+  else {
+    fEl.innerHTML = arr.map(l => `
+      <div class="log-item">
+        <div class="log-main"><i class="fas fa-angle-right"></i> <div><strong>[${l.action}]</strong> ${l.detail}</div></div>
+        <div class="log-time"><i class="fas fa-clock"></i> ${l.time}</div>
+      </div>
+    `).join('');
+  }
+}
+window.clearLogs = async () => {
+  if(confirm("DANGER: Purge all system logs? This cannot be undone.")){
+    await remove(ref(db, 'logs'));
+    sysLog('SYSTEM_PURGE', 'Admin cleared all logs.');
+    showToast('Logs purged.', 'warning');
+  }
+};
+
+// SETTINGS SYSTEM
+function updateSettingsUI() {
+  const maintOn = dbSettings.maintenanceMode === 'true';
+  document.getElementById('set-maint').checked = maintOn;
+  document.getElementById('set-version').value = dbSettings.version || '';
+  document.getElementById('set-message').value = dbSettings.message || '';
+  document.getElementById('set-link').value = dbSettings.link || '';
+}
+
+window.saveMaintenance = async () => {
+  const maintVal = document.getElementById('set-maint').checked ? 'true' : 'false';
+  try {
+    await update(ref(db, 'settings/appupdate'), { maintenanceMode: maintVal });
+    sysLog('MAINTENANCE_TOGGLE', `Admin set maintenance mode to ${maintVal}`);
+    showToast(`Maintenance mode ${maintVal === 'true' ? 'enabled' : 'disabled'}!`, 'success');
+  } catch (e) {
+    showToast('Error updating maintenance mode.', 'error');
+  }
+};
+
+window.saveSettings = async () => {
+  const updates = {
+    maintenanceMode: document.getElementById('set-maint').checked ? 'true' : 'false',
+    version: document.getElementById('set-version').value.trim(),
+    message: document.getElementById('set-message').value.trim(),
+    link: document.getElementById('set-link').value.trim()
+  };
+
+  try {
+    await update(ref(db, 'settings/appupdate'), updates);
+    sysLog('SETTINGS_UPDATE', 'Admin updated system settings.');
+    showToast('Settings saved successfully!', 'success');
+  } catch (e) {
+    showToast('Failed to save settings.', 'error');
+  }
+};
+
+</script>
+</body>
+</html>

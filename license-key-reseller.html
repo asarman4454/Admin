@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>Seller Portal - VIP GAMING</title>
+<!-- Wahi Premium Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+  --bg-main: #05070d;
+  --glass-bg: rgba(10, 12, 22, 0.75);
+  --glass-border: rgba(0, 240, 255, 0.15);
+  --accent-cyan: #00f0ff;
+  --accent-purple: #8a2be2;
+  --grad-primary: linear-gradient(135deg, #00f0ff, #8a2be2);
+  --text-main: #fff;
+  --text-muted: #7b8aa0;
+  --success: #00ffaa;
+  --danger: #ff3366;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Space Grotesk',sans-serif; -webkit-tap-highlight-color:transparent; }
+html, body { min-height:100%; }
+body {
+  background-color:var(--bg-main);
+  color:var(--text-main);
+  position:relative;
+  overflow-x:hidden;
+}
+
+/* ANIMATED GRID BG & GLOW ORBS (Global) */
+body::before {
+  content:''; position:fixed; top:0; left:0; width:100%; height:100%;
+  background-image: linear-gradient(rgba(0,240,255,0.03) 1px,transparent 1px), linear-gradient(90deg,rgba(0,240,255,0.03) 1px,transparent 1px);
+  background-size:40px 40px; z-index:-2; pointer-events:none;
+}
+.orb { position:fixed; border-radius:50%; filter:blur(100px); pointer-events:none; z-index:-1; }
+.orb-1 { width:350px; height:350px; background:rgba(0,240,255,0.12); top:-100px; left:-100px; animation:orbFloat 12s ease-in-out infinite alternate; }
+.orb-2 { width:300px; height:300px; background:rgba(138,43,226,0.12); bottom:-80px; right:-80px; animation:orbFloat 15s ease-in-out infinite alternate-reverse; }
+.orb-3 { width:200px; height:200px; background:rgba(0,240,255,0.06); top:40%; right:10%; animation:orbFloat 10s ease-in-out infinite alternate; }
+@keyframes orbFloat { from{transform:translate(0,0) scale(1);} to{transform:translate(30px,20px) scale(1.1);} }
+
+/* ================= AUTH VIEW STYLES ================= */
+#auth-view {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 100vh; padding: 20px; position: relative; z-index: 10;
+}
+.auth-card {
+  position:relative; z-index:10; width:100%; max-width:390px;
+  background:var(--glass-bg); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px);
+  border:1px solid rgba(255,255,255,0.06);
+  border-top:2px solid var(--accent-cyan);
+  border-bottom:2px solid var(--accent-purple);
+  border-radius:28px; padding:32px 26px;
+  box-shadow:0 25px 60px rgba(0,0,0,0.8), 0 0 40px rgba(0,240,255,0.08), inset 0 0 30px rgba(0,240,255,0.03);
+  animation: cardIn 0.6s cubic-bezier(0.175,0.885,0.32,1.275);
+}
+@keyframes cardIn { from{opacity:0;transform:translateY(30px) scale(0.95);} to{opacity:1;transform:translateY(0) scale(1);} }
+
+.auth-header { text-align:center; margin-bottom:26px; }
+.logo-wrap { display:inline-flex; align-items:center; justify-content:center; width:64px; height:64px; background:rgba(0,240,255,0.08); border:1px solid rgba(0,240,255,0.2); border-radius:18px; margin-bottom:14px; box-shadow:0 0 20px rgba(0,240,255,0.1); }
+.logo-wrap i { font-size:26px; background:var(--grad-primary); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.auth-header h1 { font-family:'Rajdhani',sans-serif; font-size:30px; font-weight:700; letter-spacing:3px; color:#fff; margin-bottom:4px; }
+.auth-header h1 span { background:var(--grad-primary); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.auth-header p { color:var(--text-muted); font-family:'Rajdhani',sans-serif; font-size:11px; font-weight:600; letter-spacing:4px; text-transform:uppercase; }
+
+.auth-tabs { display:flex; background:rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.05); border-radius:14px; padding:5px; margin-bottom:24px; }
+.auth-tab-btn { flex:1; padding:11px 0; border:none; background:transparent; color:var(--text-muted); font-family:'Rajdhani',sans-serif; font-size:15px; font-weight:700; cursor:pointer; border-radius:10px; transition:all 0.3s; letter-spacing:1px; }
+.auth-tab-btn.active { background:rgba(0,240,255,0.1); color:var(--accent-cyan); box-shadow:inset 0 0 12px rgba(0,240,255,0.15); text-shadow:0 0 8px rgba(0,240,255,0.5); }
+
+.auth-tab-content { display:none; animation:fadeSlide 0.35s ease; }
+.auth-tab-content.active { display:block; }
+@keyframes fadeSlide { from{opacity:0;transform:translateY(8px);} to{opacity:1;transform:translateY(0);} }
+
+.form-group { margin-bottom:14px; }
+.input-group { position:relative; }
+.input-icon { position:absolute; left:16px; top:50%; transform:translateY(-50%); font-size:14px; color:var(--text-muted); transition:0.3s; pointer-events:none; z-index:1; }
+.form-control {
+  width:100%; padding:14px 14px 14px 44px;
+  background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.07);
+  border-radius:14px; color:#fff; outline:none; font-size:15px;
+  font-family:'Space Grotesk',sans-serif; transition:all 0.3s;
+}
+.form-control::placeholder { color:#4a5568; font-size:13px; font-weight:500; letter-spacing:0.3px; }
+.form-control:focus { border-color:var(--accent-cyan); background:rgba(0,240,255,0.03); box-shadow:0 0 15px rgba(0,240,255,0.12), inset 0 0 10px rgba(0,240,255,0.04); }
+.form-control:focus ~ .input-icon { color:var(--accent-cyan); text-shadow:0 0 8px rgba(0,240,255,0.6); }
+
+.divider { display:flex; align-items:center; gap:12px; margin:6px 0 16px; }
+.divider-line { flex:1; height:1px; background:rgba(255,255,255,0.06); }
+.divider-text { font-family:'Rajdhani',sans-serif; font-size:11px; color:var(--text-muted); letter-spacing:2px; font-weight:600; }
+
+.btn-main {
+  width:100%; padding:15px; border:none; border-radius:14px;
+  font-family:'Rajdhani',sans-serif; font-size:16px; font-weight:700; letter-spacing:2px;
+  cursor:pointer; color:#fff; background:var(--grad-primary);
+  margin-top:8px; transition:all 0.3s; display:flex; align-items:center; justify-content:center; gap:10px;
+  box-shadow:0 6px 20px rgba(0,240,255,0.2); position:relative; overflow:hidden;
+}
+.btn-main::after { content:''; position:absolute; top:0; left:-100%; width:50%; height:100%; background:linear-gradient(90deg,transparent,rgba(255,255,255,0.25),transparent); transform:skewX(-20deg); transition:0.6s; pointer-events:none; }
+.btn-main:hover::after { left:150%; }
+.btn-main:hover { box-shadow:0 10px 30px rgba(0,240,255,0.4); transform:translateY(-2px); }
+.btn-main:active { transform:translateY(1px); }
+
+/* Invite Box Styles */
+.invite-box { border-radius:12px; padding:14px; margin-bottom:14px; display:none; font-family:'Space Grotesk',sans-serif; }
+.invite-box.show { display:block; animation:popDown 0.3s cubic-bezier(0.175,0.885,0.32,1.275); }
+@keyframes popDown { from{opacity:0;transform:translateY(-8px) scale(0.97);} to{opacity:1;transform:translateY(0) scale(1);} }
+.invite-box.valid { border:1px solid rgba(0,255,170,0.3); background:rgba(0,255,170,0.05); box-shadow:0 0 15px rgba(0,255,170,0.08); }
+.inv-row { display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px; font-weight:500; }
+.inv-row span { color:var(--text-muted); }
+.inv-row b { color:var(--success); }
+.inv-valid { color:var(--success); font-family:'Rajdhani',sans-serif; font-size:13px; font-weight:700; display:flex; align-items:center; gap:6px; margin-top:10px; border-top:1px dashed rgba(0,255,170,0.2); padding-top:10px; letter-spacing:1px; }
+.invite-box.used { border:1px solid rgba(255,51,102,0.3); background:rgba(255,51,102,0.05); box-shadow:0 0 15px rgba(255,51,102,0.08); }
+.inv-used-title { color:var(--danger); font-family:'Rajdhani',sans-serif; font-size:14px; font-weight:700; display:flex; align-items:center; gap:6px; margin-bottom:10px; letter-spacing:1px; }
+.inv-used-row { display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px; font-weight:500; }
+.inv-used-row span { color:var(--text-muted); }
+.inv-used-row b { color:#ff809f; }
+.invite-box.invalid { border:1px solid rgba(255,51,102,0.3); background:rgba(255,51,102,0.05); box-shadow:0 0 15px rgba(255,51,102,0.08); }
+.inv-invalid { color:var(--danger); font-family:'Rajdhani',sans-serif; font-size:13px; font-weight:700; display:flex; align-items:center; gap:6px; letter-spacing:1px; }
+
+
+/* ================= DASHBOARD VIEW STYLES ================= */
+#dashboard-view { display: none; padding-bottom: 40px; position: relative; z-index: 10; }
+
+.app-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 20px 25px; background: rgba(5, 7, 13, 0.8);
+  backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+  border-bottom: 1px solid var(--glass-border);
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+.brand-info { display: flex; flex-direction: column; }
+.brand-info h1 { font-family:'Rajdhani', sans-serif; font-size:24px; font-weight:700; letter-spacing:2px; color:#fff; text-shadow: 0 0 10px rgba(0,240,255,0.3); line-height: 1.2; }
+.brand-info h1 span { background: var(--grad-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.badge-user { font-family:'Rajdhani', sans-serif; font-size: 11px; color: var(--accent-cyan); letter-spacing: 2px; font-weight: 600; text-transform: uppercase; margin-top: 2px; }
+
+.btn-logout {
+  background: rgba(255, 51, 102, 0.1); border: 1px solid rgba(255, 51, 102, 0.3);
+  color: #ff3366; padding: 10px 15px; border-radius: 12px;
+  font-family:'Rajdhani', sans-serif; font-weight: 700; font-size: 14px;
+  cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 8px;
+}
+.btn-logout:hover { background: rgba(255, 51, 102, 0.2); box-shadow: 0 0 15px rgba(255, 51, 102, 0.2); }
+
+.dash-container { max-width: 560px; margin: 0 auto; padding: 25px 20px; position: relative; z-index: 1; }
+
+.credit-strip {
+  background: rgba(12, 14, 25, 0.65); backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border); border-radius: 16px;
+  padding: 20px 25px; margin-bottom: 25px;
+  display: flex; justify-content: space-between; align-items: center;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.4), inset 0 0 20px rgba(0, 240, 255, 0.05);
+  position: relative; overflow: hidden;
+}
+.credit-strip::before { content: ''; position: absolute; left: 0; top: 0; height: 100%; width: 4px; background: var(--grad-primary); }
+.cs-left { display: flex; flex-direction: column; }
+.cs-label { font-size: 11px; color: var(--text-muted); font-family: 'Rajdhani', sans-serif; letter-spacing: 2px; font-weight: 600; text-transform: uppercase; margin-bottom: 4px; }
+.cs-title { font-family: 'Space Grotesk', sans-serif; font-size: 14px; color: #fff; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+.cs-title i { color: var(--accent-cyan); }
+.cs-amount { font-family:'Rajdhani', sans-serif; font-size: 32px; font-weight: 700; background: var(--grad-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 20px rgba(0, 240, 255, 0.2); line-height: 1; }
+
+.tab-nav-pill {
+  display: flex; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 14px; padding: 6px; margin-bottom: 25px;
+}
+.dash-nav-btn {
+  flex: 1; background: transparent; border: none; color: var(--text-muted);
+  font-family: 'Rajdhani', sans-serif; font-size: 15px; font-weight: 600;
+  padding: 12px 0; border-radius: 10px; cursor: pointer; transition: 0.3s;
+  letter-spacing: 1px; display: flex; justify-content: center; align-items: center; gap: 8px;
+}
+.dash-nav-btn.active { background: rgba(0, 240, 255, 0.1); color: var(--accent-cyan); box-shadow: inset 0 0 10px rgba(0, 240, 255, 0.1); }
+.dash-nav-btn.active i { text-shadow: 0 0 8px rgba(0, 240, 255, 0.5); }
+
+.dash-tab-content { display: none; animation: slideUp 0.4s ease; }
+.dash-tab-content.active { display: block; }
+@keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+.glass-panel {
+  background: rgba(12, 14, 25, 0.65); backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.05); border-radius: 24px;
+  padding: 30px; box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+}
+
+.panel-header { font-family:'Rajdhani', sans-serif; font-size: 18px; color: #fff; font-weight: 700; letter-spacing: 1px; margin-bottom: 25px; display: flex; align-items: center; gap: 10px; }
+.panel-header i { color: var(--accent-purple); font-size: 20px; }
+
+.form-grid { display: grid; grid-template-columns: 1fr; gap: 20px; margin-bottom: 25px; }
+.input-block { background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 18px; position: relative; transition: 0.3s; }
+.input-block:hover, .input-block:focus-within { border-color: rgba(0, 240, 255, 0.3); background: rgba(0, 240, 255, 0.02); }
+.block-label { font-family: 'Rajdhani', sans-serif; font-size: 12px; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 2px; font-weight: 600; margin-bottom: 12px; display: block; }
+
+.portal-input { width: 100%; background: transparent; border: none; color: #fff; font-size: 16px; font-family: 'Space Grotesk', sans-serif; outline: none; cursor: pointer; }
+select.portal-input { -webkit-appearance: none; appearance: none; }
+.select-wrapper { position: relative; }
+.select-wrapper::after { content: '\f107'; font-family: 'Font Awesome 5 Free'; font-weight: 900; position: absolute; right: 0; top: 50%; transform: translateY(-50%); color: var(--accent-cyan); pointer-events: none; }
+select.portal-input option { background: #0b0e14; color: #fff; padding: 10px; }
+
+.device-toggles { display: flex; gap: 10px; }
+.device-opt { 
+  flex: 1; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); 
+  border-radius: 10px; padding: 14px 10px; text-align: center; cursor: pointer; transition: 0.3s; 
+}
+.device-opt span { font-family: 'Rajdhani', sans-serif; font-size: 14px; font-weight: 700; color: var(--text-muted); letter-spacing: 1px; transition: 0.3s; }
+.device-opt.sel { 
+  background: rgba(0, 240, 255, 0.05); 
+  border: 1px solid var(--accent-cyan); 
+  box-shadow: 0 5px 15px rgba(0, 240, 255, 0.15), inset 0 0 10px rgba(0, 240, 255, 0.1); 
+  transform: translateY(-2px); 
+}
+.device-opt.sel span { color: var(--accent-cyan); text-shadow: 0 0 8px rgba(0, 240, 255, 0.4); }
+
+.btn-create {
+  width: 100%; padding: 20px; border: none; border-radius: 16px;
+  font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: 2px;
+  cursor: pointer; color: #fff; background: rgba(0, 240, 255, 0.1); border: 1px solid var(--accent-cyan);
+  transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 12px;
+  position: relative; overflow: hidden;
+}
+.btn-create i { font-size: 20px; transition: 0.3s; }
+.btn-create:hover { background: var(--grad-primary); border-color: transparent; box-shadow: 0 10px 25px rgba(0, 240, 255, 0.4); transform: translateY(-3px); }
+.btn-create:hover i { transform: translateX(5px); }
+.btn-create:active { transform: translateY(1px); }
+
+.pass-card {
+  background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px;
+  padding: 16px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;
+  transition: 0.3s; border-left: 3px solid var(--accent-cyan);
+}
+.pass-card:hover { background: rgba(0, 240, 255, 0.03); border-color: rgba(0, 240, 255, 0.2); }
+.pc-left { display: flex; flex-direction: column; gap: 6px; }
+.pc-key { font-family: 'Rajdhani', sans-serif; font-size: 16px; font-weight: 700; color: #fff; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
+.pc-key i { color: var(--accent-purple); font-size: 12px; }
+.pc-details { font-size: 11px; color: var(--text-muted); display: flex; gap: 12px; font-weight: 500; }
+.pc-details span { display: flex; align-items: center; gap: 4px; }
+.pc-badge { font-family: 'Rajdhani', sans-serif; font-size: 11px; padding: 6px 12px; border-radius: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+.pc-badge.active { background: rgba(0, 255, 170, 0.1); color: #00ffaa; border: 1px solid rgba(0, 255, 170, 0.2); }
+.pc-badge.inactive, .pc-badge.banned { background: rgba(255, 51, 102, 0.1); color: #ff3366; border: 1px solid rgba(255, 51, 102, 0.2); }
+
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+.empty-state i { font-size: 2.5rem; color: var(--accent-purple); opacity: 0.5; margin-bottom: 15px; display: block; }
+.empty-state p { font-size: 14px; letter-spacing: 1px; font-family: 'Rajdhani', sans-serif; font-weight: 600; }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  z-index: 10002; display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-card {
+  background: rgba(12, 14, 25, 0.9); border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 24px;
+  width: 100%; max-width: 380px; padding: 35px 25px; text-align: center;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.8), inset 0 0 30px rgba(0, 240, 255, 0.05);
+  animation: zoomIn 0.3s cubic-bezier(0.175,0.885,0.32,1.275);
+}
+@keyframes zoomIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.modal-icon { font-size: 40px; color: #00ffaa; margin-bottom: 15px; text-shadow: 0 0 20px rgba(0, 255, 170, 0.4); }
+.modal-title { font-family: 'Rajdhani', sans-serif; font-size: 20px; font-weight: 700; color: #fff; letter-spacing: 2px; margin-bottom: 25px; }
+.pass-display { background: rgba(0,0,0,0.4); border-radius: 16px; padding: 20px; margin-bottom: 20px; border: 1px dashed rgba(255,255,255,0.2); }
+.pass-value { font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; color: var(--accent-cyan); letter-spacing: 2px; margin-bottom: 10px; word-break: break-all; text-shadow: 0 0 10px rgba(0, 240, 255, 0.3); }
+.pass-meta { display: flex; justify-content: center; gap: 15px; font-size: 12px; color: var(--text-muted); font-family: 'Rajdhani', sans-serif; font-weight: 600; letter-spacing: 1px; }
+
+.modal-btns { display: flex; gap: 15px; margin-top: 25px; }
+.btn-copy { flex: 2; padding: 16px; border-radius: 14px; border: none; font-weight: 700; cursor: pointer; font-size: 15px; font-family: 'Rajdhani', sans-serif; background: var(--grad-primary); color: #fff; letter-spacing: 1px; transition: 0.3s; }
+.btn-copy:hover { box-shadow: 0 8px 20px rgba(0,240,255,0.4); transform: translateY(-2px); }
+.btn-close { flex: 1; padding: 16px; border-radius: 14px; background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.1); font-weight: 700; cursor: pointer; font-size: 15px; font-family: 'Rajdhani', sans-serif; transition: 0.3s; }
+.btn-close:hover { background: rgba(255,255,255,0.1); }
+
+/* GLOBAL TOAST */
+#toast { position:fixed; top:25px; left:50%; transform:translate(-50%,-20px); background:rgba(5,7,13,0.97); border:1px solid var(--accent-cyan); color:var(--accent-cyan); padding:13px 28px; border-radius:14px; font-size:13px; opacity:0; transition:all 0.4s cubic-bezier(0.68,-0.55,0.265,1.55); z-index:10005; white-space:nowrap; font-family:'Rajdhani',sans-serif; font-weight:700; letter-spacing:1px; box-shadow:0 10px 30px rgba(0,0,0,0.8), 0 0 20px rgba(0,240,255,0.2); pointer-events: none; }
+#toast.show { opacity:1; transform:translate(-50%,0); }
+</style>
+</head>
+<body>
+
+<!-- GLOBAL BACKGROUND EFFECTS -->
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- ================= AUTH VIEW (LOGIN / SIGNUP) ================= -->
+<div id="auth-view">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="logo-wrap"><i class="fas fa-shield-halved"></i></div>
+      <h1>VIP<span>SELLER</span></h1>
+      <p>Welcome to Panel</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab-btn active" onclick="switchAuthTab('login', this)">LOGIN</button>
+      <button class="auth-tab-btn" onclick="switchAuthTab('signup', this)">SIGN UP</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="login-tab" class="auth-tab-content active">
+      <div class="form-group">
+        <div class="input-group">
+          <input type="text" id="login-user" class="form-control" placeholder="Username" autocomplete="off">
+          <i class="fas fa-user input-icon"></i>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="input-group">
+          <input type="password" id="login-pass" class="form-control" placeholder="Password">
+          <i class="fas fa-lock input-icon"></i>
+        </div>
+      </div>
+      <button class="btn-main" onclick="handleLogin()">
+        <i class="fas fa-sign-in-alt"></i> SYSTEM LOGIN
+      </button>
+    </div>
+
+    <!-- SIGNUP -->
+    <div id="signup-tab" class="auth-tab-content">
+      <div class="form-group">
+        <div class="input-group">
+          <input type="text" id="inv-code" class="form-control" placeholder="Invitation Code" oninput="verifyInvite()" autocomplete="off">
+          <i class="fas fa-ticket-alt input-icon"></i>
+        </div>
+      </div>
+
+      <div class="invite-box" id="inv-box"></div>
+
+      <div class="divider">
+        <div class="divider-line"></div>
+        <div class="divider-text">ACCOUNT SETUP</div>
+        <div class="divider-line"></div>
+      </div>
+
+      <div class="form-group">
+        <div class="input-group">
+          <input type="text" id="signup-user" class="form-control" placeholder="Create Username" autocomplete="off">
+          <i class="fas fa-user-shield input-icon"></i>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="input-group">
+          <input type="password" id="signup-pass" class="form-control" placeholder="Create Password">
+          <i class="fas fa-key input-icon"></i>
+        </div>
+      </div>
+      <button class="btn-main" onclick="handleSignup()">
+        <i class="fas fa-user-plus"></i> INITIALIZE ACCOUNT
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= DASHBOARD VIEW ================= -->
+<div id="dashboard-view">
+  <header class="app-header">
+    <div class="brand-info">
+      <h1>VIP<span>SELLER</span></h1>
+      <div class="badge-user" id="staff-badge">Loading...</div>
+    </div>
+    <button class="btn-logout" onclick="handleLogout()">
+      <i class="fas fa-sign-out-alt"></i> LOGOUT
+    </button>
+  </header>
+
+  <div class="dash-container">
+    
+    <!-- Credit Strip -->
+    <div class="credit-strip">
+      <div class="cs-left">
+        <div class="cs-label">Account Balance</div>
+        <div class="cs-title"><i class="fas fa-bolt"></i> Credits Available</div>
+      </div>
+      <div class="cs-amount" id="credit-count">--</div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tab-nav-pill">
+      <button class="dash-nav-btn active" onclick="switchDashTab('my-users-tab', this)"><i class="fas fa-folder-open"></i> LOGS</button>
+      <button class="dash-nav-btn" onclick="switchDashTab('add-user-tab', this)"><i class="fas fa-plus-circle"></i> CREATE</button>
+    </div>
+
+    <!-- LOGS TAB -->
+    <div id="my-users-tab" class="dash-tab-content active">
+      <div class="glass-panel">
+        <div class="panel-header"><i class="fas fa-list-ul"></i> Key Directory</div>
+        <div id="userList">
+          <div class="empty-state"><i class="fas fa-sync fa-spin"></i><p>Fetching database...</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CREATE TAB -->
+    <div id="add-user-tab" class="dash-tab-content">
+      <div class="glass-panel">
+        <div class="panel-header"><i class="fas fa-terminal"></i> Generate Key</div>
+
+        <div class="form-grid">
+          <!-- Input Block for Plan -->
+          <div class="input-block">
+            <label class="block-label">Select Validity Plan</label>
+            <div class="select-wrapper">
+              <select id="validity-plan" class="portal-input">
+                <option value="10:1">10 Days — 1 Credit</option>
+                <option value="20:2">20 Days — 2 Credits</option>
+                <option value="30:3">30 Days — 3 Credits</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Input Block for Device -->
+          <div class="input-block">
+            <label class="block-label">Set Device Limit</label>
+            <div class="device-toggles">
+              <div class="device-opt sel" id="dev1" onclick="selectDev('1',this)"><span>1 DEVICE</span></div>
+              <div class="device-opt" id="devU" onclick="selectDev('∞',this)"><span>UNLIMITED</span></div>
+            </div>
+            <input type="hidden" id="accessValue" value="1">
+          </div>
+        </div>
+
+        <button class="btn-create" onclick="addUser()">
+          GENERATE KEY <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODALS & TOASTS ================= -->
+<div id="passModal" class="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-icon"><i class="fas fa-shield-check"></i></div>
+    <div class="modal-title">ACCESS KEY READY</div>
+    <div class="pass-display">
+      <div class="pass-value" id="modalPass">---</div>
+      <div class="pass-meta">
+        <span><i class="fas fa-clock"></i> <span id="modalValidity">--</span></span> | 
+        <span><i class="fas fa-mobile"></i> <span id="modalDevice">--</span></span>
+      </div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-copy" onclick="copyPass()"><i class="fas fa-copy"></i> COPY KEY</button>
+      <button class="btn-close" onclick="closeModal()">CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- ================= JAVASCRIPT ================= -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-app.js";
+import { getDatabase, ref, get, set, update, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-database.js";
+
+// FIREBASE CONFIGURATION
+import { firebaseConfig } from "../../reseller_assets/firebase-config/firebase-config.js";
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// GLOBAL STATE
+let loggedInUser = sessionStorage.getItem('staff_user');
+let validInvite = null;
+let validInviteCode = null;
+let staffUnsub = null;
+let usersUnsub = null;
+
+// GLOBAL TOAST
+window.showToast = (msg) => {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+};
+
+// UI CONTROLLERS
+window.switchAuthTab = (tab, btn) => {
+  document.querySelectorAll('.auth-tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.auth-tab-content').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(tab + '-tab').classList.add('active');
+};
+
+window.switchDashTab = (tabId, btn) => {
+  document.querySelectorAll('.dash-nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.dash-tab-content').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+};
+
+window.selectDev = (v, el) => {
+  document.querySelectorAll('.device-opt').forEach(o => o.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('accessValue').value = v;
+};
+
+// VIEW INITIALIZATION
+const initApp = () => {
+  if (loggedInUser) {
+    document.getElementById('auth-view').style.display = 'none';
+    document.getElementById('dashboard-view').style.display = 'block';
+    document.getElementById('staff-badge').textContent = loggedInUser.toUpperCase();
+    startDashboardListeners();
+  } else {
+    document.getElementById('auth-view').style.display = 'flex';
+    document.getElementById('dashboard-view').style.display = 'none';
+    stopDashboardListeners();
+    document.getElementById('login-user').value = '';
+    document.getElementById('login-pass').value = '';
+  }
+};
+
+// ================= AUTHENTICATION LOGIC =================
+
+// Invite Verification
+window.verifyInvite = async () => {
+  const code = document.getElementById('inv-code').value.trim().toUpperCase();
+  const box = document.getElementById('inv-box');
+  if (code.length < 6) { box.className='invite-box'; box.innerHTML=''; validInvite=null; return; }
+
+  try {
+    const snap = await get(ref(db, `invitations/${code}`));
+    if (!snap.exists()) {
+      box.className='invite-box invalid show';
+      box.innerHTML=`<div class="inv-invalid"><i class="fas fa-times-circle"></i> Invalid Access Code</div>`;
+      validInvite=null; validInviteCode=null; return;
+    }
+
+    const data = snap.val();
+    if (data.used) {
+      box.className='invite-box used show';
+      box.innerHTML=`
+        <div class="inv-used-title"><i class="fas fa-ban"></i> Code Already Redeemed!</div>
+        <div class="inv-used-row"><span>Used By:</span><b>${data.usedBy||'Unknown'}</b></div>
+        <div class="inv-used-row"><span>Credits:</span><b>${data.credits}</b></div>
+        <div class="inv-used-row"><span>Expiry:</span><b>${data.expiry}</b></div>
+      `;
+      validInvite=null; validInviteCode=null; return;
+    }
+
+    validInvite = data; validInviteCode = code;
+    box.className='invite-box valid show';
+    box.innerHTML=`
+      <div class="inv-row"><span>Allocated Credits:</span><b>${data.credits} CR</b></div>
+      <div class="inv-row"><span>Account Expiry:</span><b>${data.expiry}</b></div>
+      <div class="inv-valid"><i class="fas fa-check-circle"></i> Code Verified — Ready to Activate</div>
+    `;
+  } catch (error) {
+    window.showToast("Error verifying invite!");
+  }
+};
+
+// Handle Signup
+window.handleSignup = async () => {
+  const code = document.getElementById('inv-code').value.trim().toUpperCase();
+  const username = document.getElementById('signup-user').value.trim();
+  const password = document.getElementById('signup-pass').value.trim();
+  
+  if (!code || !username || !password) { window.showToast("Fill all fields!"); return; }
+  if (!validInvite) { window.showToast("Invalid invitation code!"); return; }
+  
+  try {
+    const snap = await get(ref(db, `staffdata/${username}`));
+    if (snap.exists()) { window.showToast("Username already taken!"); return; }
+    
+    // Save to Staff Data
+    await set(ref(db, `staffdata/${username}`), { 
+      password: password, 
+      credits: validInvite.credits, 
+      credit_expiry: validInvite.expiry,
+      status: "active" 
+    });
+    
+    // Mark invite as used
+    await update(ref(db, `invitations/${validInviteCode}`), { 
+      used: true, 
+      usedBy: username 
+    });
+    
+    window.showToast("Account initialized! Please login.");
+    setTimeout(() => {
+      document.querySelectorAll('.auth-tab-btn')[0].click();
+    }, 1500);
+  } catch (e) {
+    window.showToast("Error during signup!");
+  }
+};
+
+// Handle Login
+window.handleLogin = async () => {
+  const username = document.getElementById('login-user').value.trim();
+  const password = document.getElementById('login-pass').value.trim();
+  
+  if (!username || !password) { window.showToast("Enter credentials!"); return; }
+  
+  try {
+    const snap = await get(ref(db, `staffdata/${username}`));
+    if (snap.exists() && snap.val().password === password) {
+      if(snap.val().status === 'suspended') {
+        window.showToast("Account is suspended.");
+        return;
+      }
+      sessionStorage.setItem('staff_user', username);
+      loggedInUser = username;
+      initApp();
+      window.showToast("Login Successful!");
+    } else {
+      window.showToast("Invalid credentials!");
+    }
+  } catch (e) {
+    window.showToast("Login Error!");
+  }
+};
+
+// Handle Logout
+window.handleLogout = () => {
+  sessionStorage.removeItem('staff_user');
+  loggedInUser = null;
+  initApp();
+};
+
+// ================= DASHBOARD LOGIC =================
+
+function startDashboardListeners() {
+  const staffRef = ref(db, `staffdata/${loggedInUser}`);
+  
+  // Realtime Credits
+  staffUnsub = onValue(staffRef, (snap) => {
+    if (snap.exists()) {
+      const data = snap.val();
+      if(data.status === 'suspended') {
+        window.showToast("Account suspended by admin.");
+        window.handleLogout();
+        return;
+      }
+      document.getElementById('credit-count').textContent = data.credits;
+    } else {
+      document.getElementById('credit-count').textContent = '0';
+    }
+  });
+
+  // Realtime Logs for Generated Keys
+  const usersRef = ref(db, "userinfo");
+  usersUnsub = onValue(usersRef, (snap) => {
+    const all = snap.val() || {};
+    let myUsers = {};
+    for (const passKey in all) {
+      if (all[passKey].createdBy === loggedInUser) myUsers[passKey] = all[passKey];
+    }
+    renderUsers(myUsers);
+  });
+}
+
+function stopDashboardListeners() {
+  if (staffUnsub) { staffUnsub(); staffUnsub = null; }
+  if (usersUnsub) { usersUnsub(); usersUnsub = null; }
+}
+
+// Render generated keys
+function renderUsers(users) {
+  const el = document.getElementById('userList');
+  el.innerHTML = '';
+  
+  const entries = Object.entries(users);
+  // Sort descending by registration time if possible, otherwise simple order
+  entries.sort((a,b) => {
+    const timeA = parseCustomDate(a[1].rgtime).getTime();
+    const timeB = parseCustomDate(b[1].rgtime).getTime();
+    return timeB - timeA;
+  });
+
+  if (entries.length === 0) {
+    el.innerHTML = '<div class="empty-state"><i class="fas fa-folder-open"></i><p>No pass created yet.</p></div>';
+    return;
+  }
+  
+  entries.forEach(([passKey, user]) => {
+    const card = document.createElement('div');
+    card.className = 'pass-card';
+    card.innerHTML = `
+      <div class="pc-left">
+        <div class="pc-key"><i class="fas fa-key"></i>${passKey}</div>
+        <div class="pc-details">
+          <span><i class="fas fa-clock"></i>${user.validity}</span>
+          <span><i class="fas fa-mobile-alt"></i>${user.access === '∞' ? 'Unlimited' : '1 Device'}</span>
+        </div>
+      </div>
+      <span class="pc-badge ${user.status}">${user.status}</span>
+    `;
+    el.appendChild(card);
+  });
+}
+
+function parseCustomDate(dateStr) {
+  if(!dateStr) return new Date(0);
+  try {
+    const [d, t] = dateStr.split(' ');
+    const dp = d.split('-');
+    const tp = t ? t.split(':') : ['0','0'];
+    return new Date(dp[2], dp[1]-1, dp[0], tp[0], tp[1]);
+  } catch(e) {
+    return new Date(0);
+  }
+}
+
+// KEY GENERATION
+window.addUser = async function() {
+  const plan = document.getElementById('validity-plan').value;
+  const access = document.getElementById('accessValue').value;
+  
+  const parts = plan.split(':');
+  const days = Number(parts[0]);
+  const cost = parseFloat(parts[1]);
+
+  function generatePass(){
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    function block(len){
+      let out = "";
+      for(let i=0;i<len;i++){ out += chars.charAt(Math.floor(Math.random()*chars.length)); }
+      return out;
+    }
+    return "VIP-" + block(4) + "-" + block(4);
+  }
+
+  const p = generatePass();
+  const staffRef = ref(db, `staffdata/${loggedInUser}`);
+
+  // Ensure key doesn't magically exist
+  const existing = await get(ref(db, `userinfo/${p}`));
+  if (existing.exists()) { window.addUser(); return; }
+
+  try {
+    const result = await runTransaction(staffRef, (staff) => {
+      if (staff && staff.credits >= cost) {
+        staff.credits = Math.round((staff.credits - cost) * 100) / 100;
+        return staff;
+      }
+      return undefined; // aborts transaction
+    });
+
+    if (!result.committed) {
+      window.showToast("Not enough credits!");
+      return;
+    }
+
+    const expiry = new Date();
+    expiry.setDate(expiry.getDate() + days);
+    const pad = n => n.toString().padStart(2,'0');
+
+    const fDate = `${pad(expiry.getDate())}-${pad(expiry.getMonth()+1)}-${expiry.getFullYear()} ${pad(expiry.getHours())}:${pad(expiry.getMinutes())}`;
+    const now = new Date();
+    const rgtime = `${pad(now.getDate())}-${pad(now.getMonth()+1)}-${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+    await set(ref(db, `userinfo/${p}`), {
+      password: p,
+      status: "active",
+      validity: fDate,
+      access: access,
+      device: "null",
+      rgtime: rgtime,
+      createdBy: loggedInUser
+    });
+
+    document.getElementById('modalPass').textContent = p;
+    document.getElementById('modalValidity').textContent = `${days} Days`;
+    document.getElementById('modalDevice').textContent = access === '∞' ? 'Unlimited' : '1 Device';
+    document.getElementById('passModal').style.display = 'flex';
+
+  } catch(e) {
+    window.showToast("Error! Try again.");
+    console.error(e);
+  }
+};
+
+// MODAL UTILS
+window.closeModal = () => {
+  document.getElementById('passModal').style.display = 'none';
+};
+
+window.copyPass = () => {
+  const pass = document.getElementById('modalPass').innerText;
+  const ta = document.createElement('textarea');
+  ta.value = pass;
+  document.body.appendChild(ta);
+  ta.select(); ta.setSelectionRange(0,99999);
+  try { 
+    document.execCommand('copy'); 
+    window.showToast("KEY COPIED!"); 
+    setTimeout(() => window.closeModal(), 1000); 
+  } catch(e) { 
+    alert('Copy manually: ' + pass); 
+  }
+  document.body.removeChild(ta);
+};
+
+// BOOT
+initApp();
+
+</script>
+</body>
+</html>
